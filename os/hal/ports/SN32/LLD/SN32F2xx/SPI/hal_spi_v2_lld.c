@@ -317,8 +317,9 @@ msg_t spi_lld_exchange(SPIDriver *spip, size_t n,
   spip->txidx = 0;
 
   /* Preload the TX FIFO: the peer starts clocking as soon as it selects
-   * us, so the data must already be there. */
-  while (spip->txidx < n && !spip->spi->STAT_b.TX_FULL) {
+   * us, so the data must already be there. No more than the 8 frames the RX
+   * FIFO holds: a fast clock empties the TX FIFO while it is being filled. */
+  while (spip->txidx < n && spip->txidx < 8 && !spip->spi->STAT_b.TX_FULL) {
     spip->spi->DATA = spip->txbuf ? spip->txbuf[spip->txidx] : 0x00;
     spip->txidx++;
   }
